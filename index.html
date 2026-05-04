@@ -1,1 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quit Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+  :root {
+    --bg: #f5f2ec;
+    --surface: #ffffff;
+    --surface2: #f0ece3;
+    --text: #1a1714;
+    --text2: #6b6460;
+    --text3: #9e9892;
+    --accent: #2d5a3d;
+    --accent-light: #e8f0ea;
+    --accent-text: #1e3d29;
+    --warn: #7a3b1e;
+    --warn-light: #f5ede8;
+    --info: #1e3a5a;
+    --info-light: #e8eef5;
+    --border: rgba(26,23,20,0.1);
+    --border2: rgba(26,23,20,0.06);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 16px rgba(26,23,20,0.08);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141210;
+      --surface: #1e1c19;
+      --surface2: #252220;
+      --text: #f0ece3;
+      --text2: #9e9892;
+      --text3: #6b6460;
+      --accent: #5a9e6e;
+      --accent-light: #1a2e20;
+      --accent-text: #8fd4a0;
+      --warn: #d4825a;
+      --warn-light: #2a1a12;
+      --info: #5a8ec4;
+      --info-light: #141e2a;
+      --border: rgba(240,236,227,0.1);
+      --border2: rgba(240,236,227,0.06);
+      --shadow: 0 2px 16px rgba(0,0,0,0.3);
+    }
+  }
+
+  html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding-top: 1rem;
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    font-weight: 400;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  header p {
+    font-size: 14px;
+    color: var(--text2);
+    margin-top: 6px;
+    font-weight: 300;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.75rem;
+  }
+
+  /* Setup */
+  .setup-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    font-weight: 400;
+    margin-bottom: 1.25rem;
+    color: var(--text);
+  }
+
+  .field { margin-bottom: 1rem; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 5px;
+    font-weight: 400;
+  }
+
+  input[type="datetime-local"],
+  input[type="number"] {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface2);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus { border-color: var(--accent); }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 11px 24px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    width: 100%;
+    margin-top: 4px;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-ghost {
+    background: none;
+    color: var(--text2);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    padding: 7px 16px;
+    width: auto;
+    margin-top: 1rem;
+  }
+
+  /* Counter */
+  .counter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .counter-cell {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 1rem 0.5rem;
+    text-align: center;
+    border: 1px solid var(--border2);
+  }
+
+  .counter-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .counter-unit {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 4px;
+    font-weight: 300;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* Money */
+  .money-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .money-amount {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+
+  .money-sub {
+    font-size: 13px;
+    color: var(--text2);
+    font-weight: 300;
+  }
+
+  /* Motivation */
+  .motivation-wrap {
+    position: relative;
+  }
+
+  .motivation-day {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .motivation-text {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--text);
+    line-height: 1.65;
+    min-height: 60px;
+  }
+
+  .motivation-text.loading {
+    font-family: 'DM Sans', sans-serif;
+    font-style: normal;
+    font-size: 14px;
+    color: var(--text3);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+
+  .refresh-btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 16px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+  .refresh-btn:hover { background: var(--surface2); }
+  .refresh-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* Milestones */
+  .milestone-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .milestone {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    transition: background 0.2s;
+  }
+
+  .milestone.done {
+    background: var(--accent-light);
+    border-color: transparent;
+  }
+
+  .milestone.next {
+    background: var(--info-light);
+    border: 1.5px solid var(--info);
+  }
+
+  .ms-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--border);
+  }
+  .milestone.done .ms-dot { background: var(--accent); }
+  .milestone.next .ms-dot { background: var(--info); }
+
+  .ms-body { flex: 1; min-width: 0; }
+
+  .ms-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .milestone.done .ms-title { color: var(--accent-text); }
+  .milestone.next .ms-title { color: var(--info); }
+
+  .ms-detail {
+    font-size: 12px;
+    color: var(--text3);
+    font-weight: 300;
+    margin-top: 1px;
+  }
+
+  .ms-progress {
+    height: 3px;
+    background: rgba(30,58,90,0.15);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+  .ms-progress-fill {
+    height: 100%;
+    background: var(--info);
+    border-radius: 99px;
+    transition: width 1s linear;
+  }
+
+  .ms-badge {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .badge-done { background: var(--accent-light); color: var(--accent-text); }
+  .badge-next { background: var(--info-light); color: var(--info); }
+  .badge-pending { background: var(--surface2); color: var(--text3); }
+
+  .change-link {
+    background: none;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text3);
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+    margin-top: 0.5rem;
+    display: block;
+  }
+
+  @media (max-width: 480px) {
+    header h1 { font-size: 1.8rem; }
+    .counter-num { font-size: 1.8rem; }
+    .money-amount { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Quit Tracker</h1>
+    <p>Every minute counts.</p>
+  </header>
+
+  <!-- Setup View -->
+  <div id="setup-view" style="display:none;">
+    <div class="card">
+      <p class="setup-title">When did you last smoke?</p>
+
+      <div class="field">
+        <label>Date & time of your last cigarette</label>
+        <input type="datetime-local" id="quit-input" />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Cigarettes per day</label>
+          <input type="number" id="cpd-input" value="15" min="1" max="100" />
+        </div>
+        <div class="field">
+          <label>Cost per pack (CAD $)</label>
+          <input type="number" id="cpp-input" value="18" min="1" max="100" />
+        </div>
+      </div>
+
+      <button class="btn" onclick="saveQuit()">Start tracking</button>
+    </div>
+  </div>
+
+  <!-- Tracker View -->
+  <div id="tracker-view" style="display:none;">
+
+    <div class="card">
+      <div class="section-label">Smoke-free for</div>
+      <div class="counter-grid">
+        <div class="counter-cell"><div class="counter-num" id="days">0</div><div class="counter-unit">days</div></div>
+        <div class="counter-cell"><div class="counter-num" id="hours">0</div><div class="counter-unit">hours</div></div>
+        <div class="counter-cell"><div class="counter-num" id="mins">00</div><div class="counter-unit">mins</div></div>
+        <div class="counter-cell"><div class="counter-num" id="secs">00</div><div class="counter-unit">secs</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Today's note</div>
+      <div class="motivation-wrap">
+        <div class="motivation-day" id="motivation-day">Day 1</div>
+        <div class="motivation-text loading" id="motivation-text">Fetching your daily note...</div>
+        <button class="refresh-btn" id="refresh-btn" onclick="fetchMotivation(true)" title="New message">↻</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Money saved</div>
+      <div class="money-row">
+        <div class="money-amount" id="money">$0.00</div>
+        <div class="money-sub" id="cigs-avoided">0 cigarettes not smoked</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Health milestones</div>
+      <div class="milestone-list" id="milestone-list"></div>
+    </div>
+
+    <button class="change-link" onclick="showSetup()">Change quit date or settings</button>
+  </div>
+</div>
+
+<script>
+const MILESTONES = [
+  { mins: 20,       title: "Heart rate normalised",        detail: "Blood pressure & heart rate return to normal" },
+  { mins: 480,      title: "Oxygen levels normal",         detail: "Carbon monoxide clearing, O₂ back to normal" },
+  { mins: 720,      title: "Carbon monoxide cleared",      detail: "CO fully gone from your bloodstream" },
+  { mins: 1440,     title: "Heart attack risk drops",      detail: "Your heart attack risk already starts falling" },
+  { mins: 2880,     title: "Taste & smell improving",      detail: "Nerve endings begin to regenerate" },
+  { mins: 4320,     title: "Breathing easier",             detail: "Bronchial tubes relax, lung function improves" },
+  { mins: 10080,    title: "Circulation improving",        detail: "Circulation improves — walking gets easier" },
+  { mins: 20160,    title: "Lungs healing",                detail: "Cilia in your lungs start recovering" },
+  { mins: 129600,   title: "Heart disease risk halved",    detail: "Heart disease risk dropped by half" },
+  { mins: 525960,   title: "Stroke risk equalised",        detail: "Stroke risk same as a non-smoker" },
+  { mins: 2629800,  title: "Lung cancer risk halved",      detail: "Lung cancer risk cut in half vs smoker" },
+  { mins: 7889400,  title: "Heart disease risk equalised", detail: "Heart disease risk now same as non-smoker" },
+];
+
+function getState() {
+  try { const s = localStorage.getItem('qsm_state'); return s ? JSON.parse(s) : null; } catch { return null; }
+}
+function saveState(st) {
+  try { localStorage.setItem('qsm_state', JSON.stringify(st)); } catch {}
+}
+
+let state = getState();
+let lastMotivationDay = -1;
+let motivationFetching = false;
+
+function getDayNumber() {
+  if (!state) return 1;
+  return Math.floor((Date.now() - state.quitTime) / 86400000) + 1;
+}
+
+async function fetchMotivation(force) {
+  if (!state || motivationFetching) return;
+  const day = getDayNumber();
+  if (!force && day === lastMotivationDay) return;
+  motivationFetching = true;
+
+  const el = document.getElementById('motivation-text');
+  const btn = document.getElementById('refresh-btn');
+  document.getElementById('motivation-day').textContent = 'Day ' + day;
+  el.className = 'motivation-text loading';
+  el.textContent = 'Fetching your daily note...';
+  if (btn) btn.disabled = true;
+
+  const elapsed = Date.now() - state.quitTime;
+  const hours = Math.floor(elapsed / 3600000);
+  const days = Math.floor(elapsed / 86400000);
+  const timeCtx = hours < 24 ? hours + ' hours smoke-free' : days + ' day' + (days !== 1 ? 's' : '') + ' smoke-free';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{
+          role: 'user',
+          content: 'Write a short, warm, personal daily motivational note for someone who is ' + timeCtx + ' on their quit smoking journey. It is day ' + day + '. Keep it to 2-3 sentences. Be specific to this stage — mention what is physically happening in their body or what emotional challenge is common at this point. Be encouraging but not cheesy. No generic platitudes. No famous quotes. Speak directly as "you". Return only the note text, nothing else.'
+        }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content && data.content[0] && data.content[0].text ? data.content[0].text.trim() : null;
+    if (text) {
+      el.className = 'motivation-text';
+      el.textContent = text;
+      lastMotivationDay = day;
+    } else { throw new Error(); }
+  } catch {
+    const fallbacks = [
+      "Every hour you push through is your body healing. The cravings you're feeling right now are temporary — your lungs are already starting to clear.",
+      "The first days are the hardest, and you're doing it. Your blood oxygen is back to normal already — your body is working hard for you.",
+      "Nicotine is nearly out of your system now. The restlessness and irritability you might feel is real withdrawal — it means it's working.",
+      "You've broken the physical hold. What comes next is about habit and routine — notice when cravings hit and what triggers them.",
+      "A week in, your circulation is improving and your lungs are healing. The urge to smoke is now mostly habit, not chemistry.",
+    ];
+    el.className = 'motivation-text';
+    el.textContent = fallbacks[Math.min(day - 1, fallbacks.length - 1)];
+    lastMotivationDay = day;
+  }
+
+  motivationFetching = false;
+  if (btn) btn.disabled = false;
+}
+
+function showSetup() {
+  document.getElementById('setup-view').style.display = 'block';
+  document.getElementById('tracker-view').style.display = 'none';
+  if (state) {
+    const dt = new Date(state.quitTime);
+    document.getElementById('quit-input').value = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    document.getElementById('cpd-input').value = state.cpd || 15;
+    document.getElementById('cpp-input').value = state.cpp || 18;
+  } else {
+    const approx = new Date(Date.now() - 26 * 3600000);
+    document.getElementById('quit-input').value = new Date(approx.getTime() - approx.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  }
+}
+
+function saveQuit() {
+  const val = document.getElementById('quit-input').value;
+  if (!val) return;
+  state = {
+    quitTime: new Date(val).getTime(),
+    cpd: parseFloat(document.getElementById('cpd-input').value) || 15,
+    cpp: parseFloat(document.getElementById('cpp-input').value) || 18
+  };
+  saveState(state);
+  lastMotivationDay = -1;
+  showTracker();
+}
+
+function showTracker() {
+  document.getElementById('setup-view').style.display = 'none';
+  document.getElementById('tracker-view').style.display = 'block';
+  tick();
+  fetchMotivation(false);
+}
+
+function tick() {
+  if (!state) return;
+  const elapsed = Math.max(0, Date.now() - state.quitTime);
+  const totalSecs = Math.floor(elapsed / 1000);
+  const totalMins = elapsed / 60000;
+
+  document.getElementById('days').textContent = Math.floor(totalSecs / 86400);
+  document.getElementById('hours').textContent = Math.floor((totalSecs % 86400) / 3600);
+  document.getElementById('mins').textContent = String(Math.floor((totalSecs % 3600) / 60)).padStart(2, '0');
+  document.getElementById('secs').textContent = String(totalSecs % 60).padStart(2, '0');
+
+  const cigsAvoided = Math.floor(totalMins * (state.cpd / 1440));
+  const saved = cigsAvoided * (state.cpp / 20);
+  document.getElementById('money').textContent = '$' + saved.toFixed(2);
+  document.getElementById('cigs-avoided').textContent = cigsAvoided + ' cigarettes not smoked';
+
+  const day = getDayNumber();
+  if (day !== lastMotivationDay && !motivationFetching) fetchMotivation(false);
+
+  let nextFound = false;
+  document.getElementById('milestone-list').innerHTML = MILESTONES.map(ms => {
+    const done = totalMins >= ms.mins;
+    let cls = 'milestone', badge = '', progress = '', isNext = false;
+    if (done) {
+      cls += ' done';
+      badge = '<span class="ms-badge badge-done">achieved</span>';
+    } else if (!nextFound) {
+      cls += ' next'; isNext = true; nextFound = true;
+      const rem = ms.mins - totalMins;
+      const rh = Math.floor(rem / 60), rm = Math.floor(rem % 60);
+      badge = '<span class="ms-badge badge-next">in ' + (rh > 0 ? rh + 'h ' + rm + 'm' : rm + 'm') + '</span>';
+      const prev = MILESTONES[MILESTONES.indexOf(ms) - 1];
+      const start = prev ? prev.mins : 0;
+      const pct = Math.min(100, Math.round(((totalMins - start) / (ms.mins - start)) * 100));
+      progress = '<div class="ms-progress"><div class="ms-progress-fill" style="width:' + pct + '%"></div></div>';
+    } else {
+      badge = '<span class="ms-badge badge-pending">upcoming</span>';
+    }
+    return '<div class="' + cls + '"><div class="ms-dot"></div><div class="ms-body"><div class="ms-title">' + ms.title + '</div><div class="ms-detail">' + ms.detail + '</div>' + progress + '</div>' + badge + '</div>';
+  }).join('');
+}
+
+if (state) { showTracker(); } else { showSetup(); }
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
